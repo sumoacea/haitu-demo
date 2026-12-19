@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海途船员平台原型</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="船员服务平台的手机网页原型，暂名海途。可以切换想入行、在跑船、家属三种身份，试用刷题、培训报名、找船投递和福利登记，并查看运营漏斗。海图配色，底部五个栏目。页面上的学校、岗位、价格和人数全部是演示数据。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* 布局思路：手机宽度的单列应用；首屏用一张"海图航线"把四步路径画出来，其余都是安静的卡片。 */
+:root {
+  --bg: #EDF2F4;        /* 海图上的浅水底色 */
+  --card: #FFFFFF;
+  --ink: #12263A;       /* 海图墨色 */
+  --muted: #586979;
+  --line: #D3DDE3;
+  --accent: #A8246A;    /* 海图标注用的品红 */
+  --accent-ink: #FFFFFF;
+  --shoal: #D2E5EE;     /* 浅滩蓝 */
+  --buff: #F1E4B3;      /* 陆地黄，用来标"示例" */
+  --buff-ink: #5A4910;
+  --ok: #1B7A57;        /* 右舷绿 */
+  --warn: #A95A12;
+  --bad: #B3342D;       /* 左舷红 */
+  --display: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1620; --card: #142130; --ink: #E4ECF2; --muted: #93A4B3; --line: #26394B;
+    --accent: #E36AA5; --accent-ink: #1C0A13; --shoal: #1B3345;
+    --buff: #473D17; --buff-ink: #F1E4B3; --ok: #4FC79A; --warn: #E59A5C; --bad: #EE7B73;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1620; --card: #142130; --ink: #E4ECF2; --muted: #93A4B3; --line: #26394B;
+  --accent: #E36AA5; --accent-ink: #1C0A13; --shoal: #1B3345;
+  --buff: #473D17; --buff-ink: #F1E4B3; --ok: #4FC79A; --warn: #E59A5C; --bad: #EE7B73;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 15px; line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--accent); text-decoration: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.app {
+  max-width: 460px; min-height: 100%; margin: 0 auto; padding-bottom: 80px;
+  display: flex; flex-direction: column; background: var(--bg);
+  border-inline: 1px solid var(--line);
+}
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 10px; }
+.brand { font-family: var(--display); font-weight: 900; font-size: 22px; letter-spacing: .06em; display: flex; align-items: center; gap: 8px; color: var(--ink); }
+.stamp { font-family: var(--body); font-size: 11px; font-weight: 600; letter-spacing: 0; color: var(--buff-ink); background: var(--buff); padding: 2px 6px; border-radius: 3px; }
+.me-link { font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); }
+.me-link[aria-current="page"] { border-color: var(--ink); }
+.demo { margin: 0 16px; padding: 8px 10px; font-size: 12px; line-height: 1.5; color: var(--buff-ink); background: var(--buff); border-radius: 6px; }
+
+main { padding: 16px; display: flex; flex-direction: column; gap: 22px; }
+h1 { font-family: var(--display); font-weight: 900; font-size: 25px; line-height: 1.3; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 700; font-size: 17px; line-height: 1.4; margin: 0; text-wrap: balance; }
+h3 { font-size: 16px; font-weight: 600; line-height: 1.4; margin: 0; }
+h3 small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+p { margin: 0; }
+.lead { color: var(--muted); font-size: 14px; }
+.sec { display: flex; flex-direction: column; gap: 10px; }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.more { font-size: 13px; background: none; border: 0; padding: 4px 0; color: var(--accent); cursor: pointer; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.meta { color: var(--muted); font-size: 13px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.tag { font-size: 12px; padding: 1px 7px; border-radius: 3px; background: var(--shoal); color: var(--ink); white-space: nowrap; }
+.tag.new { background: var(--accent); color: var(--accent-ink); }
+.eg { font-size: 11px; padding: 1px 6px; border-radius: 3px; background: var(--buff); color: var(--buff-ink); white-space: nowrap; }
+.price { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.wide { width: 100%; padding: 11px 14px; font-size: 15px; }
+.done { font-size: 13px; font-weight: 600; color: var(--ok); padding: 8px 0; }
+.done::before { content: "✓ "; }
+
+/* 身份切换 */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ink); border-radius: 8px; overflow: hidden; background: var(--card); }
+.seg button { border: 0; background: transparent; padding: 9px 4px; font-size: 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+
+/* 首屏海图 */
+.chartbox { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.chart { display: block; width: 100%; height: auto; background: var(--card); }
+.chart .shoal { fill: var(--shoal); }
+.chart .contour { fill: none; stroke: var(--shoal); stroke-width: 1.5; }
+.chart .snd { fill: var(--muted); font-size: 9px; font-style: italic; opacity: .75; font-family: Georgia, serif; }
+.chart .track { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 7 5; }
+.chart .wp { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
+.chart .wpn { fill: var(--accent); font-size: 11px; font-weight: 700; text-anchor: middle; font-family: var(--body); }
+@media (prefers-reduced-motion: no-preference) {
+  .chart .track { animation: sail 1.4s ease-out both; }
+  @keyframes sail { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
+}
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.steps button { border: 0; background: transparent; padding: 10px 4px 12px; text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.steps button + button { border-left: 1px solid var(--line); }
+.steps b { font-size: 14px; font-weight: 600; }
+.steps span { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 12px; color: var(--muted); }
+.field input, .field select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.field .err { font-size: 12px; color: var(--bad); min-height: 0; }
+.sum { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.sum strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.sum strong.neg { color: var(--bad); }
+
+/* 培训结果条 */
+.result { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.result div { background: var(--bg); border-radius: 6px; padding: 7px 8px; display: flex; flex-direction: column; }
+.result span { font-size: 11px; color: var(--muted); }
+.result b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--shoal); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; }
+.bar.want i { background: var(--accent); }
+
+/* 岗位核验 */
+.pay { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.checks li { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ok); color: var(--ok); }
+.checks li::before { content: "✓ "; }
+.checks li.wait { border-color: var(--warn); color: var(--warn); border-style: dashed; }
+.checks li.wait::before { content: "… "; }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.chips button { flex: none; border: 1px solid var(--line); background: var(--card); padding: 6px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* 刷题 */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stats div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; }
+.stats span { font-size: 12px; color: var(--muted); }
+.stats b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.q { font-size: 16px; font-weight: 600; line-height: 1.5; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opts button { text-align: left; border: 1px solid var(--line); background: var(--bg); padding: 11px 12px; border-radius: 8px; cursor: pointer; line-height: 1.45; }
+.opts button[disabled] { cursor: default; opacity: 1; color: var(--ink); }
+.opts button.right { border-color: var(--ok); box-shadow: inset 4px 0 0 var(--ok); }
+.opts button.wrong { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+.explain { font-size: 14px; padding: 10px 12px; border-radius: 8px; background: var(--shoal); }
+
+/* 到期提醒 */
+.due { border-left: 4px solid var(--ok); }
+.due.warn { border-left-color: var(--warn); }
+.due.bad { border-left-color: var(--bad); }
+.due strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+
+/* 运营漏斗 */
+.funnel { display: flex; flex-direction: column; gap: 6px; }
+.funnel div { display: grid; grid-template-columns: 6.5em 1fr 2.5em; align-items: center; gap: 8px; font-size: 13px; }
+.funnel i { display: block; height: 10px; border-radius: 2px; background: var(--accent); min-width: 2px; }
+.funnel b { text-align: right; font-variant-numeric: tabular-nums; }
+.code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 18px; letter-spacing: .08em; }
+
+/* 底部栏目 */
+.tabs {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); z-index: 5;
+  width: 100%; max-width: 460px; display: grid; grid-template-columns: repeat(5, 1fr);
+  background: var(--card); border-top: 1px solid var(--line);
+}
+.tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 10px; font-size: 11px; color: var(--muted); border-top: 2px solid transparent; margin-top: -1px; }
+.tabs a[aria-current="page"] { color: var(--accent); border-top-color: var(--accent); font-weight: 600; }
+.tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 底部弹层 */
+dialog.sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 460px; max-height: 88%; border-radius: 16px 16px 0 0; background: var(--card); color: var(--ink); }
+dialog.sheet::backdrop { background: rgba(8, 16, 24, .55); }
+.sheet-in { padding: 18px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+.sheet-in .fields { grid-template-columns: 1fr 1fr; }
+.x { border: 0; background: transparent; font-size: 22px; line-height: 1; padding: 4px 8px; cursor: pointer; color: var(--muted); }
+
+#toast { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 20; max-width: min(420px, calc(100% - 32px)); padding: 10px 14px; border-radius: 8px; background: var(--ink); color: var(--bg); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="#home">海途 <span class="stamp">原型 · 暂名</span></a>
+    <a class="me-link" id="me-link" href="#me">我的</a>
+  </header>
+  <p class="demo">这是演示原型。页面上的学校、岗位、价格、人数都是示例，填的资料只留在这个页面里，不会上传。</p>
+  <main id="view"></main>
+</div>
+
+<nav class="tabs" aria-label="栏目">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>首页</a>
+  <a href="#quiz" data-tab="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>刷题</a>
+  <a href="#train" data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>培训</a>
+  <a href="#jobs" data-tab="jobs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M5 13a7 7 0 0 0 14 0"/><path d="M8.5 11h7"/></svg>找船</a>
+  <a href="#perks" data-tab="perks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4z"/><path d="M3 7h18v3H3z"/><path d="M12 7v13"/><path d="M12 7c-2-4-6-3-5 0"/><path d="M12 7c2-4 6-3 5 0"/></svg>福利</a>
+</nav>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- 演示数据：全部是示例，上线前换成真实数据 ---------- */
+const CLASSES = [
+  { id: "c1", kind: "new", school: "合作学校 A", city: "青岛", name: "船员基本安全培训", note: "入行必修", start: "2027-01-06", len: "约 12 天", fee: 2800,
+    result: [["上期结业", "86 人"], ["已上船", "61 人"], ["平均等船", "47 天"]], ratio: 61 / 86 },
+  { id: "c2", kind: "new", school: "合作学校 B", city: "舟山", name: "值班水手适任培训", note: "甲板方向", start: "2027-01-11", len: "约 10 周", fee: 9800,
+    result: [["上期结业", "54 人"], ["已上船", "43 人"], ["平均等船", "38 天"]], ratio: 43 / 54 },
+  { id: "c3", kind: "new", school: "合作学校 A", city: "青岛", name: "值班机工适任培训", note: "轮机方向", start: "2027-01-18", len: "约 10 周", fee: 9800,
+    result: [["上期结业", "48 人"], ["已上船", "40 人"], ["平均等船", "35 天"]], ratio: 40 / 48 },
+  { id: "c4", kind: "up", school: "合作学校 C", city: "大连", name: "三副适任考前培训", note: "晋升", start: "2027-02-22", len: "约 6 周", fee: 6800,
+    result: [["上期参考", "37 人"], ["通过", "31 人"], ["通过率", "84%"]], ratio: 31 / 37 },
+  { id: "c5", kind: "up", school: "合作学校 B", city: "舟山", name: "高级消防培训", note: "专项合格证", start: "2027-01-25", len: "约 5 天", fee: 1900,
+    result: [["上期参训", "42 人"], ["通过", "40 人"], ["通过率", "95%"]], ratio: 40 / 42 },
+  { id: "c6", kind: "renew", school: "合作学校 C", city: "大连", name: "证书再有效培训", note: "换证", start: "2027-01-13", len: "约 4 天", fee: 1500,
+    result: [["上期参训", "65 人"], ["已拿新证", "63 人"], ["平均办结", "19 天"]], ratio: 63 / 65 }
+];
+const KIND = { new: "入行", up: "晋升", renew: "换证" };
+
+const JOBS = [
+  { id: "j1", rank: "实习水手", group: "rating", newOk: true, ship: "散货船", size: "5.7 万吨", route: "中国—东南亚", join: "2027-01-20", port: "青岛", term: "10 个月", pay: "¥4,500/月",
+    agency: "持证外派机构 甲", checks: [1, 1, 1] },
+  { id: "j2", rank: "实习机工", group: "rating", newOk: true, ship: "集装箱船", size: "1,800 箱", route: "中日韩", join: "2027-02-03", port: "上海", term: "10 个月", pay: "¥4,800/月",
+    agency: "持证外派机构 乙", checks: [1, 1, 0] },
+  { id: "j3", rank: "水手", group: "rating", newOk: false, ship: "散货船", size: "8.2 万吨", route: "中国—澳大利亚", join: "2027-01-15", port: "舟山", term: "8 个月", pay: "¥13,000/月",
+    agency: "持证外派机构 甲", checks: [1, 1, 1] },
+  { id: "j4", rank: "机工", group: "rating", newOk: false, ship: "油船", size: "5 万吨", route: "中东—远东", join: "2027-01-28", port: "大连", term: "8 个月", pay: "¥13,500/月",
+    agency: "持证外派机构 丙", checks: [1, 1, 1] },
+  { id: "j5", rank: "三副", group: "officer", newOk: false, ship: "集装箱船", size: "4,250 箱", route: "东南亚—中东", join: "2027-02-10", port: "宁波", term: "6 个月", pay: "$3,600/月",
+    agency: "持证外派机构 乙", checks: [1, 1, 1] },
+  { id: "j6", rank: "二副", group: "officer", newOk: false, ship: "散货船", size: "18 万吨", route: "中国—巴西", join: "2027-01-30", port: "青岛", term: "6 个月", pay: "$4,800/月",
+    agency: "持证外派机构 丙", checks: [1, 1, 0] }
+];
+const CHECK_LABEL = ["机构资质已核", "岗位来源已核", "近 6 个月无欠薪投诉"];
+const CHECK_WAIT = ["机构资质待核", "岗位来源待核", "工资记录待补"];
+
+const WANT_GOAL = 200;
+const PERKS = [
+  { id: "p1", who: "船员和家属", name: "体检绿色通道", desc: "上船体检、家属年度体检，合作医院不排队。", base: 187 },
+  { id: "p2", who: "船员", name: "在船护理包", desc: "护肤、防晒、常用药品，上船前寄到家或港口。", base: 149 },
+  { id: "p3", who: "船员", name: "婚恋介绍", desc: "休假期间由合作机构安排见面，实名核验。", base: 132 },
+  { id: "p4", who: "家属", name: "家政保洁", desc: "他在船上时，家里定期上门保洁。", base: 96 },
+  { id: "p5", who: "家属", name: "美容护理", desc: "家属到合作门店做护肤和美容。", base: 71 },
+  { id: "p6", who: "船员", name: "理发洗浴", desc: "下船后在港口城市的合作门店使用。", base: 58 }
+];
+
+const QUIZ = {
+  safety: { label: "应急与安全", items: [
+    { q: "发现有人落水，第一步应该做什么？", o: ["立即高喊“有人落水”，并向落水者抛投救生圈", "先回房间穿好救生衣", "自己跳下去救人", "等值班驾驶员发现"], a: 0,
+      why: "先喊、先抛救生圈，再报告驾驶台，同时盯住落水者的位置。" },
+    { q: "扑救油类火灾，下面哪种做法不合适？", o: ["用泡沫覆盖", "用干粉", "用二氧化碳", "用直流水柱直接冲击油面"], a: 3,
+      why: "水柱会让燃油飞溅，火势反而扩大。" },
+    { q: "进入长期封闭的舱室前，必须先做什么？", o: ["带上手电筒", "通风，检测氧气和有害气体，办妥进入许可", "屏住呼吸，快进快出", "一个人先下去看看"], a: 1,
+      why: "封闭舱室可能缺氧或积聚有毒气体，未经检测和许可不能进入。" },
+    { q: "船上的弃船信号是哪一种？", o: ["三长声", "一长声", "七短一长声", "两长一短声"], a: 2,
+      why: "七短一长声是弃船信号；三长声是人落水。" }
+  ] },
+  colreg: { label: "避碰与信号", items: [
+    { q: "船舶右舷的舷灯是什么颜色？", o: ["红色", "绿色", "白色", "黄色"], a: 1,
+      why: "左红右绿：左舷灯红色，右舷灯绿色。" },
+    { q: "两艘机动船在互见中对遇、有碰撞危险时，应该怎样避让？", o: ["各自向左转向", "吨位小的让吨位大的", "双方保向保速", "各自向右转向，从对方左舷驶过"], a: 3,
+      why: "《国际海上避碰规则》规定，对遇局面双方各自向右转向。" },
+    { q: "无线电话遇险呼叫使用的用语是哪个？", o: ["MAYDAY", "PAN PAN", "SECURITE", "ROGER"], a: 0,
+      why: "MAYDAY 用于遇险，PAN PAN 用于紧急，SECURITE 用于安全通告。" }
+  ] },
+  conv: { label: "国际公约", items: [
+    { q: "STCW 公约主要规定什么？", o: ["船舶载重线", "海员培训、发证和值班标准", "防止船舶污染", "船舶吨位丈量"], a: 1,
+      why: "STCW 是《海员培训、发证和值班标准国际公约》。" },
+    { q: "MARPOL 公约针对的是什么？", o: ["防止船舶造成污染", "海上人命安全", "海上搜救", "海员劳动条件"], a: 0,
+      why: "MARPOL 是《国际防止船舶造成污染公约》。" },
+    { q: "保障海员工资、休息和遣返等权益的国际公约是哪一部？", o: ["《国际海上人命安全公约》", "《国际海上避碰规则》", "《国际载重线公约》", "《2006 年海事劳工公约》"], a: 3,
+      why: "《2006 年海事劳工公约》（MLC）规定了海员工作和生活条件的最低标准。" }
+  ] }
+};
+
+const RANKS = ["还没入行", "实习生", "水手", "机工", "水手长", "三副", "二副", "大副", "船长", "三管轮", "二管轮", "大管轮", "轮机长", "其他"];
+
+/* ---------- 状态 ---------- */
+let S = {
+  role: "new",
+  profile: { name: "", phone: "", rank: "", certDate: "", availDate: "" },
+  quiz: { cat: "safety", pos: { safety: 0, colreg: 0, conv: 0 }, picked: null, answered: 0, correct: 0 },
+  trainFilter: "all", enrolled: [],
+  jobFilter: "all", applied: [],
+  wants: [],
+  calc: { fee: 12000, pay: 4500, months: 8 }
+};
+let pendingJob = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const md = (iso) => { const [, m, d] = iso.split("-").map(Number); return m + "月" + d + "日"; };
+const yuan = (n) => "¥" + Math.round(n).toLocaleString("zh-CN");
+const daysTo = (iso) => Math.ceil((new Date(iso + "T00:00:00") - new Date(new Date().toDateString())) / 86400000);
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("on"), 2600);
+}
+
+/* ---------- 卡片 ---------- */
+function classCard(c) {
+  const on = S.enrolled.includes(c.id);
+  return `<article class="card">
+    <div class="row between"><span class="row"><span class="tag">${KIND[c.kind]}</span><span class="meta">${c.note}</span></span><span class="eg">示例</span></div>
+    <h3>${c.name}</h3>
+    <p class="meta">${c.school} · ${c.city} · ${md(c.start)}开班 · ${c.len}</p>
+    <div class="result">${c.result.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("")}</div>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.round(c.ratio * 100)}%"></i></div>
+    <div class="row between"><span class="price">${yuan(c.fee)}</span>
+      ${on ? `<span class="done">已登记意向</span>` : `<button class="btn" data-act="enroll" data-id="${c.id}">登记报名意向</button>`}</div>
+  </article>`;
+}
+
+function jobCard(j) {
+  const on = S.applied.includes(j.id);
+  return `<article class="card">
+    <div class="row between"><h3>${j.rank}<small>${j.ship} · ${j.size}</small></h3><span class="pay">${j.pay}</span></div>
+    <p class="meta">${j.route} · ${md(j.join)} ${j.port}上船 · 合同 ${j.term}</p>
+    <ul class="checks">${j.checks.map((ok, i) => `<li class="${ok ? "" : "wait"}">${ok ? CHECK_LABEL[i] : CHECK_WAIT[i]}</li>`).join("")}</ul>
+    <p class="meta">派遣方：${j.agency} <span class="eg">示例</span></p>
+    <div class="row between"><span>${j.newOk ? `<span class="tag new">新人可投</span>` : `<span class="meta">需持相应适任证书</span>`}</span>
+      ${on ? `<span class="done">已投递</span>` : `<button class="btn" data-act="apply" data-id="${j.id}">投递</button>`}</div>
+  </article>`;
+}
+
+function perkCard(p) {
+  const on = S.wants.includes(p.id);
+  const n = p.base + (on ? 1 : 0);
+  return `<article class="card">
+    <div class="row between"><h3>${p.name}</h3><span class="tag">${p.who}</span></div>
+    <p class="meta">${p.desc}</p>
+    <div class="bar want" aria-hidden="true"><i style="width:${Math.min(100, Math.round(n / WANT_GOAL * 100))}%"></i></div>
+    <div class="row between"><span class="meta num">${n} / ${WANT_GOAL} 人想要 <span class="eg">示例</span></span>
+      ${on ? `<span class="done">已登记</span>` : `<button class="btn ghost" data-act="want" data-id="${p.id}">我想要</button>`}</div>
+  </article>`;
+}
+
+function chartHero(title, lead, steps) {
+  const pts = [[42, 96], [127, 52], [212, 84], [297, 34]];
+  return `<section class="sec">
+    <h1>${title}</h1><p class="lead">${lead}</p>
+    <div class="chartbox">
+      <svg class="chart" viewBox="0 0 340 128" role="img" aria-label="四步航线：${steps.map((s) => s.t).join("、")}">
+        <path class="shoal" d="M228 128C240 98 296 88 340 100V128Z"/>
+        <path class="shoal" d="M0 0H74C60 22 26 30 0 26Z"/>
+        <path class="contour" d="M-10 44C60 14 120 74 200 42S320 24 350 56"/>
+        <path class="contour" d="M-10 92C70 66 130 122 210 92S310 74 350 106"/>
+        <text class="snd" x="92" y="26">18</text><text class="snd" x="178" y="34">23</text><text class="snd" x="236" y="28">31</text>
+        <text class="snd" x="64" y="118">14</text><text class="snd" x="150" y="112">9</text><text class="snd" x="312" y="74">27</text><text class="snd" x="16" y="60">12</text><text class="snd" x="298" y="120">4</text>
+        <polyline class="track" points="${pts.map((p) => p.join(",")).join(" ")}"/>
+        ${pts.map((p, i) => `<circle class="wp" cx="${p[0]}" cy="${p[1]}" r="10"/><text class="wpn" x="${p[0]}" y="${p[1] + 4}">${i + 1}</text>`).join("")}
+      </svg>
+      <div class="steps">${steps.map((s) => `<button data-act="go" data-to="${s.to}" ${s.f ? `data-filter="${s.f}"` : ""} ${s.el ? `data-el="${s.el}"` : ""}><b>${s.t}</b><span>${s.s}</span></button>`).join("")}</div>
+    </div>
+  </section>`;
+}
+
+const roleSeg = () => `<div class="seg" role="group" aria-label="选择身份">${[["new", "我想入行"], ["crew", "我在跑船"], ["family", "我是家属"]]
+  .map(([k, t]) => `<button data-act="role" data-id="${k}" aria-pressed="${S.role === k}">${t}</button>`).join("")}</div>`;
+
+const secHead = (t, to, f) => `<div class="sec-head"><h2>${t}</h2>${to ? `<button class="more" data-act="go" data-to="${to}" ${f ? `data-filter="${f}"` : ""}>看全部</button>` : ""}</div>`;
+
+/* ---------- 各栏目 ---------- */
+function viewHome() {
+  if (S.role === "new") {
+    const c = S.calc;
+    return roleSeg() + chartHero("从想当船员，到登上第一条船", "四步走完。每一步要花多少钱、等多久，都摆在明面上。", [
+      { t: "了解条件", s: "门槛和花费", to: "home", el: "sec-know" },
+      { t: "报名培训", s: "看上船结果选学校", to: "train", f: "new" },
+      { t: "刷题备考", s: "免费题库", to: "quiz" },
+      { t: "第一条船", s: "新人可投的岗位", to: "jobs", f: "newOk" }]) +
+    `<section class="sec" id="sec-know">${secHead("入行要满足什么")}
+      <div class="card"><ul class="plain"><li>年满 18 周岁</li><li>体检合格，拿到船员健康证明</li><li>完成船员基本安全培训并考试合格</li></ul>
+      <p class="meta">具体要求以海事局现行规定为准。</p></div>
+      <div class="card"><div class="row between"><h3>第一年账本</h3><span class="eg">示例数，请改成你打听到的</span></div>
+        <div class="fields">
+          <div class="field"><label for="calc-fee">培训办证花费</label><input id="calc-fee" type="number" inputmode="numeric" min="0" value="${c.fee}"></div>
+          <div class="field"><label for="calc-pay">上船后月薪</label><input id="calc-pay" type="number" inputmode="numeric" min="0" value="${c.pay}"></div>
+          <div class="field"><label for="calc-months">第一年在船月数</label><input id="calc-months" type="number" inputmode="numeric" min="0" max="12" value="${c.months}"></div>
+        </div>
+        <div class="sum"><span>第一年结余</span><strong id="calc-net"></strong></div>
+        <p class="meta" id="calc-note"></p></div>
+    </section>
+    <section class="sec">${secHead("近期入行班", "train", "new")}<div class="stack">${CLASSES.filter((x) => x.kind === "new").slice(0, 2).map(classCard).join("")}</div></section>
+    <section class="sec">${secHead("新人可投的岗位", "jobs", "newOk")}<div class="stack">${JOBS.filter((x) => x.newOk).map(jobCard).join("")}</div></section>`;
+  }
+  if (S.role === "crew") {
+    const cur = QUIZ[S.quiz.cat].items[S.quiz.pos[S.quiz.cat] % QUIZ[S.quiz.cat].items.length];
+    return roleSeg() + chartHero("下一本证，下一条船", "换证、晋升、找船放在一处。岗位都标明核验到了哪一步。", [
+      { t: "刷题备考", s: "免费题库", to: "quiz" },
+      { t: "换证晋升", s: "看通过率选班", to: "train", f: "up" },
+      { t: "找下一条船", s: "已核验岗位", to: "jobs" },
+      { t: "领福利", s: "本人和家属", to: "perks" }]) +
+    `<section class="sec">${secHead("证书到期提醒")}${dueCard()}</section>
+    <section class="sec">${secHead("今日一练", "quiz")}<div class="card"><p class="q">${cur.q}</p><button class="btn wide" data-act="go" data-to="quiz">去答题</button></div></section>
+    <section class="sec">${secHead("已核验岗位", "jobs")}<div class="stack">${JOBS.filter((x) => !x.newOk).slice(0, 2).map(jobCard).join("")}</div></section>
+    <section class="sec">${secHead("晋升与换证班", "train", "up")}<div class="stack">${CLASSES.filter((x) => x.kind !== "new").slice(0, 2).map(classCard).join("")}</div></section>`;
+  }
+  return roleSeg() + chartHero("他在船上，家里的事有人搭把手", "帮他把关岗位，也给自己领一份家属福利。", [
+    { t: "防黑中介", s: "三条判断办法", to: "home", el: "sec-tips" },
+    { t: "核验岗位", s: "看核验到哪步", to: "jobs" },
+    { t: "家属福利", s: "保洁、护理、体检", to: "perks" },
+    { t: "帮他报班", s: "入行和换证", to: "train" }]) +
+  `<section class="sec" id="sec-tips">${secHead("怎么判断不是黑中介")}
+    <div class="card"><ul class="plain"><li>上船前要你交押金、介绍费的，先停下来问清楚。</li><li>问派遣公司要海员外派机构资质证书，核对公司名称。</li><li>合同要写明工资、发放日期和合同期满怎么回家。</li></ul>
+    <p class="meta">平台上的岗位都标明核验到了哪一步，没核完的会写“待核”。</p></div></section>
+  <section class="sec">${secHead("家属能用的福利", "perks")}<div class="stack">${PERKS.filter((p) => p.who !== "船员").map(perkCard).join("")}</div></section>
+  <section class="sec">${secHead("帮他看看")}<div class="card">
+    <button class="btn ghost wide" data-act="go" data-to="jobs">看已核验的岗位</button>
+    <button class="btn ghost wide" data-act="go" data-to="train">看近期开班</button></div></section>`;
+}
+
+function dueCard() {
+  const d = S.profile.certDate;
+  if (!d) return `<div class="card"><p>填上证书到期日，到期前半年开始提醒你换证。</p><button class="btn ghost wide" data-act="profile">填写证书到期日</button></div>`;
+  const n = daysTo(d);
+  const cls = n < 90 ? "bad" : n < 180 ? "warn" : "";
+  const msg = n < 0 ? "证书已过期，尽快联系学校办理。" : n < 90 ? "不到三个月了，现在就该报换证班。" : n < 180 ? "进入半年窗口，可以开始安排换证。" : "时间还充裕。";
+  return `<div class="card due ${cls}"><div class="row between"><span>适任证书 ${md(d)} 到期</span><strong>${n < 0 ? "已过期" : n + " 天"}</strong></div>
+    <p class="meta">${msg}</p>${n < 180 ? `<button class="btn wide" data-act="go" data-to="train" data-filter="renew">看换证班</button>` : ""}</div>`;
+}
+
+function viewQuiz() {
+  const z = S.quiz, set = QUIZ[z.cat], total = set.items.length, i = z.pos[z.cat];
+  const rate = z.answered ? Math.round(z.correct / z.answered * 100) + "%" : "—";
+  let body;
+  if (i >= total) {
+    body = `<div class="card"><h3>这一组做完了</h3><p class="meta">正式题库由合作学校提供，按考试大纲分章节。想系统学，可以看看近期开班。</p>
+      <button class="btn wide" data-act="go" data-to="train">看近期开班</button>
+      <button class="btn ghost wide" data-act="quiz-restart">再做一遍这一组</button></div>`;
+  } else {
+    const it = set.items[i], done = z.picked !== null;
+    body = `<div class="card"><div class="row between"><span class="meta num">第 ${i + 1} / ${total} 题</span><span class="eg">示例题</span></div>
+      <p class="q">${it.q}</p>
+      <div class="opts">${it.o.map((t, k) => `<button data-act="pick" data-id="${k}" ${done ? "disabled" : ""} class="${done && k === it.a ? "right" : done && k === z.picked ? "wrong" : ""}">${"ABCD"[k]}．${t}</button>`).join("")}</div>
+      ${done ? `<p class="explain"><b>${z.picked === it.a ? "答对了。" : "答错了，正确答案是 " + "ABCD"[it.a] + "。"}</b>${it.why}</p>
+        <button class="btn wide" data-act="quiz-next">${i + 1 < total ? "下一题" : "完成这一组"}</button>` : ""}</div>`;
+  }
+  return `<section class="sec"><h1>免费刷题</h1><p class="lead">不用注册就能做。做完一组再决定要不要留资料。</p></section>
+    <div class="stats"><div><span>已答</span><b>${z.answered}</b></div><div><span>答对</span><b>${z.correct}</b></div><div><span>正确率</span><b>${rate}</b></div></div>
+    <div class="chips" role="group" aria-label="题目分类">${Object.entries(QUIZ).map(([k, v]) => `<button data-act="quiz-cat" data-id="${k}" aria-pressed="${z.cat === k}">${v.label}</button>`).join("")}</div>
+    ${body}`;
+}
+
+function viewTrain() {
+  const f = S.trainFilter;
+  const list = CLASSES.filter((c) => f === "all" || c.kind === f);
+  return `<section class="sec"><h1>培训开班</h1><p class="lead">每个班都摆出上一期的结果：多少人结业、多少人上了船、等了多久。</p></section>
+    <div class="chips" role="group" aria-label="培训类型">${[["all", "全部"], ["new", "入行"], ["up", "晋升"], ["renew", "换证"]].map(([k, t]) => `<button data-act="train-filter" data-id="${k}" aria-pressed="${f === k}">${t}</button>`).join("")}</div>
+    <div class="stack">${list.map(classCard).join("")}</div>`;
+}
+
+function viewJobs() {
+  const f = S.jobFilter;
+  const list = JOBS.filter((j) => f === "all" || (f === "newOk" ? j.newOk : j.group === f));
+  return `<section class="sec"><h1>找船</h1><p class="lead">岗位由持证外派机构发布。每条都标明核验到了哪一步，没核完的写“待核”。</p></section>
+    <div class="chips" role="group" aria-label="岗位筛选">${[["all", "全部"], ["newOk", "新人可投"], ["rating", "水手机工"], ["officer", "驾驶员"]].map(([k, t]) => `<button data-act="job-filter" data-id="${k}" aria-pressed="${f === k}">${t}</button>`).join("")}</div>
+    <div class="stack">${list.map(jobCard).join("")}</div>
+    <p class="meta">遇到收押金、收介绍费的岗位，<button class="more" data-act="report">点这里举报</button></p>`;
+}
+
+function viewPerks() {
+  return `<section class="sec"><h1>船员和家属福利</h1><p class="lead">合作方还在招募。你先登记想要哪一项，满 ${WANT_GOAL} 人想要，我们就去把这家谈下来。</p></section>
+    <div class="stack">${PERKS.map(perkCard).join("")}</div>`;
+}
+
+function viewMe() {
+  const p = S.profile, has = p.name || p.rank || p.certDate || p.availDate;
+  const rows = [["打开页面", 1], ["答过题", S.quiz.answered ? 1 : 0], ["留了资料", (p.name && p.phone) ? 1 : 0], ["登记报名", S.enrolled.length], ["投递岗位", S.applied.length], ["想要福利", S.wants.length]];
+  const max = Math.max(1, ...rows.map((r) => r[1]));
+  return `<section class="sec"><h1>我的</h1></section>
+    <section class="sec">${secHead("我的档案")}
+      <div class="card">${has ? `<ul class="plain">
+          <li>称呼：${p.name ? esc(p.name) : "未填"}</li><li>目前职务：${p.rank ? esc(p.rank) : "未填"}</li>
+          <li>证书到期：${p.certDate ? md(p.certDate) : "未填"}</li><li>可上船时间：${p.availDate ? md(p.availDate) : "未填"}</li></ul>` : `<p>还没有档案。填上职务和可上船时间，投递岗位时不用再填。</p>`}
+        <button class="btn ghost wide" data-act="profile">${has ? "修改档案" : "填写档案"}</button></div></section>
+    <section class="sec">${secHead("证书到期提醒")}${dueCard()}</section>
+    <section class="sec">${secHead("带同事来")}
+      <div class="card"><div class="row between"><span class="code">HT-2719</span><button class="btn ghost" data-act="copy">复制邀请码</button></div>
+      <p class="meta">同事用你的邀请码报名培训，你和他各得一张 200 元培训抵扣券。<span class="eg">示例规则</span></p></div></section>
+    <section class="sec">${secHead("运营看板")}
+      <div class="card"><p class="meta">这一块给运营的人看。上线后每天盯的就是这几步各有多少人。下面的数是你在这次演示里的操作。</p>
+      <div class="funnel">${rows.map(([k, v]) => `<div><span>${k}</span><i style="width:${Math.round(v / max * 100)}%"></i><b>${v}</b></div>`).join("")}</div></div></section>`;
+}
+
+/* ---------- 弹层 ---------- */
+function openSheet(html) { const d = $("sheet"); d.innerHTML = `<div class="sheet-in">${html}</div>`; if (!d.open) d.showModal(); }
+function closeSheet() { const d = $("sheet"); if (d.open) d.close(); }
+const sheetHead = (t) => `<div class="row between"><h2 id="sheet-title">${t}</h2><button class="x" data-act="close" aria-label="关闭">×</button></div>`;
+
+function enrollSheet(id) {
+  const c = CLASSES.find((x) => x.id === id), p = S.profile;
+  openSheet(`${sheetHead("登记报名意向")}
+    <p class="meta">${c.name} · ${c.school} · ${md(c.start)}开班</p>
+    <form id="enroll-form" data-id="${id}" class="stack" novalidate>
+      <div class="fields">
+        <div class="field"><label for="en-name">怎么称呼你</label><input id="en-name" autocomplete="off" value="${esc(p.name)}"><span class="err" id="en-name-err"></span></div>
+        <div class="field"><label for="en-phone">手机号</label><input id="en-phone" type="tel" inputmode="numeric" autocomplete="off" maxlength="11" value="${esc(p.phone)}"><span class="err" id="en-phone-err"></span></div>
+      </div>
+      <p class="meta">演示：资料只留在这个页面，不会发给任何人。上线后由学校老师在 1 个工作日内回电。</p>
+      <button class="btn wide" type="submit">提交意向</button>
+    </form>`);
+}
+
+function profileSheet(reason) {
+  const p = S.profile;
+  openSheet(`${sheetHead("我的档案")}
+    ${reason ? `<p class="explain">${reason}</p>` : ""}
+    <form id="profile-form" class="stack" novalidate>
+      <div class="fields">
+        <div class="field"><label for="pf-name">称呼</label><input id="pf-name" autocomplete="off" value="${esc(p.name)}"></div>
+        <div class="field"><label for="pf-rank">目前职务</label><select id="pf-rank"><option value="">请选择</option>${RANKS.map((r) => `<option ${p.rank === r ? "selected" : ""}>${r}</option>`).join("")}</select><span class="err" id="pf-rank-err"></span></div>
+        <div class="field"><label for="pf-cert">证书到期日（选填）</label><input id="pf-cert" type="date" value="${esc(p.certDate)}"></div>
+        <div class="field"><label for="pf-avail">最早可上船日期</label><input id="pf-avail" type="date" value="${esc(p.availDate)}"><span class="err" id="pf-avail-err"></span></div>
+      </div>
+      <button class="btn wide" type="submit">保存</button>
+    </form>`);
+}
+
+/* ---------- 渲染与路由 ---------- */
+const VIEWS = { home: viewHome, quiz: viewQuiz, train: viewTrain, jobs: viewJobs, perks: viewPerks, me: viewMe };
+const route = () => { const h = location.hash.slice(1); return VIEWS[h] ? h : "home"; };
+
+function render() {
+  const r = route();
+  $("view").innerHTML = VIEWS[r]();
+  document.querySelectorAll(".tabs a").forEach((a) => a.dataset.tab === r ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  r === "me" ? $("me-link").setAttribute("aria-current", "page") : $("me-link").removeAttribute("aria-current");
+  if (r === "home" && S.role === "new") calcOut();
+}
+
+function calcOut() {
+  const c = S.calc, net = c.pay * c.months - c.fee, el = $("calc-net");
+  if (!el) return;
+  el.textContent = (net < 0 ? "−" : "") + yuan(Math.abs(net));
+  el.classList.toggle("neg", net < 0);
+  $("calc-note").textContent = c.pay > 0 ? "按这个月薪，在船约 " + Math.ceil(c.fee / c.pay) + " 个月能把培训办证的钱挣回来。" : "填上月薪，就能算出几个月回本。";
+}
+
+function go(to, filter, el) {
+  if (filter && to === "train") S.trainFilter = filter;
+  if (filter && to === "jobs") S.jobFilter = filter;
+  if (route() === to) { render(); } else { location.hash = to; }
+  requestAnimationFrame(() => { const t = el && $(el); t ? t.scrollIntoView({ block: "start" }) : window.scrollTo(0, 0); });
+}
+
+function applyJob(id) {
+  if (!S.applied.includes(id)) S.applied.push(id);
+  toast("已投递（演示）。上线后由派遣机构联系你。");
+}
+
+document.addEventListener("click", (e) => {
+  if (e.target === $("sheet")) { closeSheet(); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id, z = S.quiz;
+  if (act === "role") { S.role = id; render(); }
+  else if (act === "go") { go(b.dataset.to, b.dataset.filter, b.dataset.el); }
+  else if (act === "quiz-cat") { z.cat = id; z.picked = null; render(); }
+  else if (act === "pick") { const it = QUIZ[z.cat].items[z.pos[z.cat]]; z.picked = Number(id); z.answered++; if (z.picked === it.a) z.correct++; render(); }
+  else if (act === "quiz-next") { z.pos[z.cat]++; z.picked = null; render(); }
+  else if (act === "quiz-restart") { z.pos[z.cat] = 0; z.picked = null; render(); }
+  else if (act === "train-filter") { S.trainFilter = id; render(); }
+  else if (act === "job-filter") { S.jobFilter = id; render(); }
+  else if (act === "enroll") { enrollSheet(id); }
+  else if (act === "apply") {
+    if (!S.profile.rank || !S.profile.availDate) { pendingJob = id; profileSheet("投递前先填目前职务和最早可上船日期，派遣机构靠这两项判断合不合适。"); }
+    else { applyJob(id); render(); }
+  }
+  else if (act === "want") { if (!S.wants.includes(id)) S.wants.push(id); toast("已登记。满 " + WANT_GOAL + " 人就去谈合作方。"); render(); }
+  else if (act === "profile") { pendingJob = null; profileSheet(""); }
+  else if (act === "close") { closeSheet(); }
+  else if (act === "report") { toast("已记录（演示）。上线后会有专人核查并回复你。"); }
+  else if (act === "copy") {
+    const done = () => toast("邀请码 HT-2719 已复制");
+    try { navigator.clipboard.writeText("HT-2719").then(done, () => toast("复制没成功，请手动记下：HT-2719")); }
+    catch (err) { toast("复制没成功，请手动记下：HT-2719"); }
+  }
+});
+
+document.addEventListener("input", (e) => {
+  const m = { "calc-fee": "fee", "calc-pay": "pay", "calc-months": "months" }[e.target.id];
+  if (!m) return;
+  S.calc[m] = Math.max(0, Number(e.target.value) || 0);
+  calcOut();
+});
+
+document.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (e.target.id === "enroll-form") {
+    const name = $("en-name").value.trim(), phone = $("en-phone").value.trim();
+    $("en-name-err").textContent = name ? "" : "请填一个称呼";
+    $("en-phone-err").textContent = /^1\d{10}$/.test(phone) ? "" : "请填 11 位手机号";
+    if (!name || !/^1\d{10}$/.test(phone)) return;
+    S.profile.name = name; S.profile.phone = phone;
+    if (!S.enrolled.includes(e.target.dataset.id)) S.enrolled.push(e.target.dataset.id);
+    closeSheet(); render(); toast("意向已登记（演示）。");
+  }
+  if (e.target.id === "profile-form") {
+    const rank = $("pf-rank").value, avail = $("pf-avail").value;
+    if (pendingJob) {
+      $("pf-rank-err").textContent = rank ? "" : "请选择职务";
+      $("pf-avail-err").textContent = avail ? "" : "请选择日期";
+      if (!rank || !avail) return;
+    }
+    Object.assign(S.profile, { name: $("pf-name").value.trim(), rank, certDate: $("pf-cert").value, availDate: avail });
+    closeSheet();
+    if (pendingJob) { applyJob(pendingJob); pendingJob = null; } else { toast("档案已保存（只留在本页）。"); }
+    render();
+  }
+});
+
+$("sheet").addEventListener("close", () => { pendingJob = null; });
+addEventListener("hashchange", () => { render(); });
+
+/* 页面被新版本刷新时，把已填的内容带回来 */
+function start(saved) {
+  if (saved && saved.profile) S = Object.assign(S, saved);
+  window.claude?.hot?.snapshot?.(() => S);
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
