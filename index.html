@@ -239,18 +239,24 @@ const CLASSES = [
 const KIND = { new: "入行", up: "晋升", renew: "换证" };
 
 const JOBS = [
-  { id: "j1", rank: "实习水手", group: "rating", newOk: true, ship: "散货船", size: "5.7 万吨", route: "中国—东南亚", join: "2027-01-20", port: "青岛", term: "10 个月", pay: "¥4,500/月",
+  { id: "j1", rank: "甲板实习生", group: "rating", newOk: true, ship: "散货船", size: "5.7 万吨", route: "中国—东南亚", join: "2027-01-20", port: "青岛", term: "10 个月", pay: "$380/月",
     agency: "持证外派机构 甲", checks: [1, 1, 1] },
-  { id: "j2", rank: "实习机工", group: "rating", newOk: true, ship: "集装箱船", size: "1,800 箱", route: "中日韩", join: "2027-02-03", port: "上海", term: "10 个月", pay: "¥4,800/月",
+  { id: "j2", rank: "轮机实习生", group: "rating", newOk: true, ship: "集装箱船", size: "1,800 箱", route: "中日韩", join: "2027-02-03", port: "上海", term: "10 个月", pay: "$400/月",
     agency: "持证外派机构 乙", checks: [1, 1, 0] },
-  { id: "j3", rank: "水手", group: "rating", newOk: false, ship: "散货船", size: "8.2 万吨", route: "中国—澳大利亚", join: "2027-01-15", port: "舟山", term: "8 个月", pay: "¥13,000/月",
+  { id: "j3", rank: "水手", group: "rating", newOk: false, ship: "散货船", size: "8.2 万吨", route: "中国—澳大利亚", join: "2027-01-15", port: "舟山", term: "8 个月", pay: "$1,600/月",
     agency: "持证外派机构 甲", checks: [1, 1, 1] },
-  { id: "j4", rank: "机工", group: "rating", newOk: false, ship: "油船", size: "5 万吨", route: "中东—远东", join: "2027-01-28", port: "大连", term: "8 个月", pay: "¥13,500/月",
+  { id: "j4", rank: "机工", group: "rating", newOk: false, ship: "油轮", size: "5 万吨", route: "中东—远东", join: "2027-01-28", port: "大连", term: "8 个月", pay: "$2,050/月",
     agency: "持证外派机构 丙", checks: [1, 1, 1] },
-  { id: "j5", rank: "三副", group: "officer", newOk: false, ship: "集装箱船", size: "4,250 箱", route: "东南亚—中东", join: "2027-02-10", port: "宁波", term: "6 个月", pay: "$3,600/月",
+  { id: "j5", rank: "三副", group: "officer", newOk: false, home: true, ship: "集装箱船", size: "4,250 箱", route: "东南亚—中东", join: "2027-02-10", port: "宁波", term: "6 个月", pay: "$4,800/月",
     agency: "持证外派机构 乙", checks: [1, 1, 1] },
-  { id: "j6", rank: "二副", group: "officer", newOk: false, ship: "散货船", size: "18 万吨", route: "中国—巴西", join: "2027-01-30", port: "青岛", term: "6 个月", pay: "$4,800/月",
-    agency: "持证外派机构 丙", checks: [1, 1, 0] }
+  { id: "j6", rank: "二管轮", group: "officer", newOk: false, ship: "散货船", size: "18 万吨", route: "中国—巴西", join: "2027-01-30", port: "青岛", term: "6 个月", pay: "$5,150/月",
+    agency: "持证外派机构 丙", checks: [1, 1, 0] },
+  { id: "j7", rank: "大副", group: "officer", newOk: false, ship: "油轮", size: "11 万吨", route: "中东—远东", join: "2027-02-18", port: "舟山", term: "5 个月", pay: "$10,300/月",
+    agency: "持证外派机构 甲", checks: [1, 1, 1] },
+  { id: "j8", rank: "船长", group: "officer", newOk: false, home: true, ship: "油轮", size: "30 万吨", route: "中东—中国", join: "2027-02-25", port: "宁波", term: "4 个月", pay: "$14,200/月",
+    agency: "持证外派机构 乙", checks: [1, 1, 1] },
+  { id: "j9", rank: "轮机长", group: "officer", newOk: false, ship: "化学品船", size: "2 万吨", route: "东北亚—东南亚", join: "2027-03-05", port: "上海", term: "4 个月", pay: "$11,650/月",
+    agency: "持证外派机构 丙", checks: [1, 1, 1] }
 ];
 const CHECK_LABEL = ["机构资质已核", "岗位来源已核", "近 6 个月无欠薪投诉"];
 const CHECK_WAIT = ["机构资质待核", "岗位来源待核", "工资记录待补"];
@@ -304,7 +310,7 @@ let S = {
   trainFilter: "all", enrolled: [],
   jobFilter: "all", applied: [],
   wants: [],
-  calc: { fee: 12000, pay: 4500, months: 8 }
+  calc: { fee: 12000, pay: 2800, months: 8 }
 };
 let pendingJob = null;
 
@@ -415,7 +421,7 @@ function viewHome() {
       { t: "领福利", s: "本人和家属", to: "perks" }]) +
     `<section class="sec">${secHead("证书到期提醒")}${dueCard()}</section>
     <section class="sec">${secHead("今日一练", "quiz")}<div class="card"><p class="q">${cur.q}</p><button class="btn wide" data-act="go" data-to="quiz">去答题</button></div></section>
-    <section class="sec">${secHead("已核验岗位", "jobs")}<div class="stack">${JOBS.filter((x) => !x.newOk).slice(0, 2).map(jobCard).join("")}</div></section>
+    <section class="sec">${secHead("已核验岗位", "jobs")}<div class="stack">${JOBS.filter((x) => x.home).map(jobCard).join("")}</div></section>
     <section class="sec">${secHead("晋升与换证班", "train", "up")}<div class="stack">${CLASSES.filter((x) => x.kind !== "new").slice(0, 2).map(classCard).join("")}</div></section>`;
   }
   return roleSeg() + chartHero("他在船上，家里的事有人搭把手", "帮他把关岗位，也给自己领一份家属福利。", [
@@ -475,8 +481,8 @@ function viewTrain() {
 function viewJobs() {
   const f = S.jobFilter;
   const list = JOBS.filter((j) => f === "all" || (f === "newOk" ? j.newOk : j.group === f));
-  return `<section class="sec"><h1>找船</h1><p class="lead">岗位由持证外派机构发布。每条都标明核验到了哪一步，没核完的写“待核”。</p></section>
-    <div class="chips" role="group" aria-label="岗位筛选">${[["all", "全部"], ["newOk", "新人可投"], ["rating", "水手机工"], ["officer", "驾驶员"]].map(([k, t]) => `<button data-act="job-filter" data-id="${k}" aria-pressed="${f === k}">${t}</button>`).join("")}</div>
+  return `<section class="sec"><h1>找船</h1><p class="lead">岗位由持证外派机构发布。每条都标明核验到了哪一步，没核完的写“待核”。</p><p class="meta">月薪按上海航运交易所 2026 年 11 月国际海员薪酬表取整，实习生按公开行情；岗位本身是示例。</p></section>
+    <div class="chips" role="group" aria-label="岗位筛选">${[["all", "全部"], ["newOk", "新人可投"], ["rating", "水手机工"], ["officer", "高级船员"]].map(([k, t]) => `<button data-act="job-filter" data-id="${k}" aria-pressed="${f === k}">${t}</button>`).join("")}</div>
     <div class="stack">${list.map(jobCard).join("")}</div>
     <p class="meta">遇到收押金、收介绍费的岗位，<button class="more" data-act="report">点这里举报</button></p>`;
 }
