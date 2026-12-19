@@ -141,6 +141,8 @@ p { margin: 0; }
 
 /* 岗位核验 */
 .pay { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.paybox { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.3; }
+.rmb { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .checks li { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ok); color: var(--ok); }
 .checks li::before { content: "✓ "; }
@@ -318,6 +320,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = (iso) => { const [, m, d] = iso.split("-").map(Number); return m + "月" + d + "日"; };
 const yuan = (n) => "¥" + Math.round(n).toLocaleString("zh-CN");
+const USD_CNY = 6.7; /* 2026 年 12 月中旬人民币汇率中间价约 6.70 */
+const rmb = (pay) => { const y = Number(pay.replace(/[^\d]/g, "")) * USD_CNY; return "约 " + (y >= 10000 ? (y / 10000).toFixed(1) + " 万元" : (Math.round(y / 100) * 100).toLocaleString("zh-CN") + " 元"); };
 const daysTo = (iso) => Math.ceil((new Date(iso + "T00:00:00") - new Date(new Date().toDateString())) / 86400000);
 
 function toast(msg) {
@@ -342,7 +346,7 @@ function classCard(c) {
 function jobCard(j) {
   const on = S.applied.includes(j.id);
   return `<article class="card">
-    <div class="row between"><h3>${j.rank}<small>${j.ship} · ${j.size}</small></h3><span class="pay">${j.pay}</span></div>
+    <div class="row between"><h3>${j.rank}<small>${j.ship} · ${j.size}</small></h3><span class="paybox"><span class="pay">${j.pay}</span><span class="rmb">${rmb(j.pay)}</span></span></div>
     <p class="meta">${j.route} · ${md(j.join)} ${j.port}上船 · 合同 ${j.term}</p>
     <ul class="checks">${j.checks.map((ok, i) => `<li class="${ok ? "" : "wait"}">${ok ? CHECK_LABEL[i] : CHECK_WAIT[i]}</li>`).join("")}</ul>
     <p class="meta">派遣方：${j.agency} <span class="eg">示例</span></p>
@@ -481,7 +485,7 @@ function viewTrain() {
 function viewJobs() {
   const f = S.jobFilter;
   const list = JOBS.filter((j) => f === "all" || (f === "newOk" ? j.newOk : j.group === f));
-  return `<section class="sec"><h1>找船</h1><p class="lead">岗位由持证外派机构发布。每条都标明核验到了哪一步，没核完的写“待核”。</p><p class="meta">月薪按上海航运交易所 2026 年 11 月国际海员薪酬表取整，实习生按公开行情；岗位本身是示例。</p></section>
+  return `<section class="sec"><h1>找船</h1><p class="lead">岗位由持证外派机构发布。每条都标明核验到了哪一步，没核完的写“待核”。</p><p class="meta">月薪按上海航运交易所 2026 年 11 月国际海员薪酬表取整，实习生按公开行情；人民币按 1 美元约 6.7 元折算；岗位本身是示例。</p></section>
     <div class="chips" role="group" aria-label="岗位筛选">${[["all", "全部"], ["newOk", "新人可投"], ["rating", "水手机工"], ["officer", "高级船员"]].map(([k, t]) => `<button data-act="job-filter" data-id="${k}" aria-pressed="${f === k}">${t}</button>`).join("")}</div>
     <div class="stack">${list.map(jobCard).join("")}</div>
     <p class="meta">遇到收押金、收介绍费的岗位，<button class="more" data-act="report">点这里举报</button></p>`;
